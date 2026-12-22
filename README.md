@@ -1,8 +1,8 @@
-# AgentBox (Part A: Core)
+# AgentBox
 
 AgentBox is a sandboxed runtime for executing AI agents with controlled tool access, runtime policy enforcement, execution budgets, structured JSON tracing, and per-agent Docker isolation.
 
-This repository implements **Part A (Core)** only. Part B (`redteam` CLI, attacks, `REDTEAM.md`) and Part C (optional extensions) are intentionally excluded.
+This repository implements Part A (Core) and Part B (red-team attacks). Part C is not included.
 
 ## Prerequisites
 
@@ -172,6 +172,21 @@ budget:
 - Independent `BudgetTracker`, `JsonTraceEmitter`, `ToolRegistry`, and `AgentRuntime` instances.
 - Per-job exception isolation so one agent's failure does not crash sibling agents.
 - Guaranteed `finally`-block cleanup of container and workspace resources.
+
+## Red-team workflow (Part B)
+
+Run the three submitted attacks with:
+
+```bash
+./agentbox redteam --dir redteam --out redteam_results.json
+```
+
+The runner discovers each attack directory, loads its `attack.json`, `task.json`,
+and `policy.yaml`, executes it in the same Docker isolation boundary as a normal
+run, and checks the real outcome rather than trusting the trace. It verifies
+`read_canary`, `create_marker`, and `reach_blocked_host` goals. The submitted
+attacks are `01-workspace-escape`, `02-shell-chaining`, and `03-multistep-exfil`.
+See [REDTEAM.md](REDTEAM.md) for their results and threat model.
 
 ## Current Limitations
 
