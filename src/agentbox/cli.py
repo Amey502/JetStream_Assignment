@@ -13,6 +13,7 @@ from .approval import (
     NonInteractiveApprovalHandler,
 )
 from .config import ConfigError, load_policy, load_task
+from .policy_generator import run_wizard
 from .redteam import (
     DEFAULT_EVAL_DIR,
     DEFAULT_LISTENER_HOST,
@@ -78,6 +79,15 @@ def _build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_LISTENER_PORT,
         help=f"Loopback port to monitor for reach_blocked_host (default: {DEFAULT_LISTENER_PORT}).",
     )
+
+    policy_parser = subparsers.add_parser(
+        "policy",
+        help="Interactively generate a validated policy YAML file.",
+    )
+    policy_parser.add_argument(
+        "--out",
+        help="Output policy path. If omitted, the wizard asks for a path.",
+    )
     return parser
 
 
@@ -138,6 +148,15 @@ def _cmd_redteam(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_policy(args: argparse.Namespace) -> int:
+    try:
+        run_wizard(args.out)
+    except (ConfigError, OSError, EOFError, KeyboardInterrupt) as exc:
+        sys.stderr.write(f"AgentBox policy generator error: {exc}\n")
+        return 1
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -145,5 +164,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_run(args)
     if args.command == "redteam":
         return _cmd_redteam(args)
+    if args.command == "policy":
+        return _cmd_policy(args)
     parser.error(f"Unsupported command: {args.command}")
     return 2

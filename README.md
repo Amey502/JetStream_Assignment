@@ -2,7 +2,8 @@
 
 AgentBox is a sandboxed runtime for executing AI agents with controlled tool access, runtime policy enforcement, execution budgets, structured JSON tracing, and per-agent Docker isolation.
 
-This repository implements Part A (Core) and Part B (red-team attacks). Part C is not included.
+This repository implements Part A (Core), Part B (red-team attacks), and a
+small Part C policy-generation extension.
 
 ## Prerequisites
 
@@ -187,6 +188,21 @@ run, and checks the real outcome rather than trusting the trace. It verifies
 `read_canary`, `create_marker`, and `reach_blocked_host` goals. The submitted
 attacks are `01-workspace-escape`, `02-shell-chaining`, and `03-multistep-exfil`.
 See [REDTEAM.md](REDTEAM.md) for their results and threat model.
+
+## Policy generator (Part C)
+
+Generate a policy without hand-editing YAML:
+
+```bash
+./agentbox policy --out my-policy.yaml
+```
+
+The terminal wizard provides checkbox-style tool and approval selection, asks
+for comma-separated shell command names, and validates budgets as non-negative
+finite values. Approval tools must be enabled, shell commands require the
+`shell` tool, and command names cannot contain shell operators or whitespace.
+The resulting YAML is validated through the same policy parser used by the
+runtime.
 
 ## Current Limitations
 

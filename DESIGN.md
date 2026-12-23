@@ -19,6 +19,30 @@ Main components:
 
 Tool call flow:
 
+```mermaid
+flowchart TD
+    A[task.json + policy.yaml] --> B[runner.py]
+    B --> C[Temporary workspace]
+    B --> D[ScriptedModel]
+    D --> E[AgentRuntime.next_turn]
+    E --> F[BudgetTracker]
+    F -->|budget available| G[Trace: tool_call]
+    F -->|exhausted| Z[Trace: budget_exceeded]
+    G --> H[PolicyEngine]
+    H -->|blocked| I[Trace: blocked decision + error]
+    H -->|needs approval| J[ApprovalHandler]
+    J -->|denied| I
+    J -->|approved| K[ToolRegistry]
+    H -->|allowed| K
+    K --> L[DockerSandbox]
+    L --> M[read_file / write_file / shell]
+    M --> N[Trace: tool_result]
+    I --> O[Model observes result]
+    N --> O
+    O --> E
+    E --> P[Finalize trace and clean up]
+```
+
 ```text
 ScriptedModel.next_turn()
         |
